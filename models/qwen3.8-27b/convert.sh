@@ -26,6 +26,10 @@ python3 "$LLAMA_CPP/convert_hf_to_gguf.py" "$PATH_DFLASH" \
     --outtype bf16 --target-model "$PATH_PRIMARY" \
     --outfile "$OUTPUT_DIR/dflash-${DISPLAY_NAME}-BF16.gguf" --model-name "$DISPLAY_NAME"
 
+# NVFP4 model
+python3 "$LLAMA_CPP/convert_hf_to_gguf.py" "$PATH_NVFP4" \
+    --outtype auto --outfile "$OUTPUT_DIR/${DISPLAY_NAME}-NVFP4.gguf" --no-mtp --model-name "${DISPLAY_NAME}-NVFP4"
+
 # --- Quantizations ---
 
 FLAGS_Q4_K_M="--pure \
@@ -57,6 +61,7 @@ python3 "$LLAMA_CPP/convert_hf_to_gguf.py" "$PATH_PRIMARY" \
 echo "${DISPLAY_NAME}-BF16.gguf" >> "$OUTPUT_DIR/.produced_files"
 echo "${DISPLAY_NAME}-Q8_0.gguf" >> "$OUTPUT_DIR/.produced_files"
 echo "${DISPLAY_NAME}-Q4_K_M.gguf" >> "$OUTPUT_DIR/.produced_files"
+echo "${DISPLAY_NAME}-NVFP4.gguf" >> "$OUTPUT_DIR/.produced_files"
 echo "mmproj-${DISPLAY_NAME}-BF16.gguf" >> "$OUTPUT_DIR/.produced_files"
 echo "mmproj-${DISPLAY_NAME}-Q8_0.gguf" >> "$OUTPUT_DIR/.produced_files"
 echo "mtp-${DISPLAY_NAME}-BF16.gguf" >> "$OUTPUT_DIR/.produced_files"

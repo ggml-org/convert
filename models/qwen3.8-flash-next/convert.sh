@@ -29,6 +29,11 @@ python3 "$LLAMA_CPP/convert_hf_to_gguf.py" "$PATH_DFLASH" \
     --outtype bf16 --target-model-dir "$PATH_PRIMARY" \
     --outfile "$OUTPUT_DIR/dflash-${DISPLAY_NAME}-BF16.gguf" --model-name "$DISPLAY_NAME"
 
+# NVFP4 model: routed experts NVFP4, PLE n-gram table kept as FP8 (F8_E4M3), rest BF16
+# (intermediate "raw", token_embd is converted to Q8_0 below)
+python3 "$LLAMA_CPP/convert_hf_to_gguf.py" "$PATH_NVFP4" --no-tensor-first-split \
+    --outtype auto --outfile "$OUTPUT_DIR/${DISPLAY_NAME}-NVFP4-raw.gguf" --no-mtp --model-name "${DISPLAY_NAME}-NVFP4"
+
 # --- Quantizations ---
 
 # Main model: Q8_0, per_layer_token_embd Q4_0
@@ -65,6 +70,19 @@ FLAGS_Q2_K="$FLAGS_IQ4_NL \
 "$QUANTIZE" --keep-split $FLAGS_Q2_K \
     "$OUTPUT_DIR/${DISPLAY_NAME}-BF16-00001-of-00002.gguf" "$OUTPUT_DIR/${DISPLAY_NAME}-Q2_K.gguf" Q2_K 1>&2
 
+FLAGS_NVFP4="--keep-split --pure \
+    --tensor-type ^token_embd.weight=q8_0 \
+    --tensor-type _exps.weight=nvfp4 \
+    --tensor-type per_layer_token_embd.weight=f8_e4m3 \
+    --tensor-type .=bf16 \
+    --override-kv general.file_type=int:39 \
+"
+
+# NVFP4 quantization to convert token_embd to Q8_0, all other tensors are left unchanged.
+"$QUANTIZE" $FLAGS_NVFP4 \
+    "$OUTPUT_DIR/${DISPLAY_NAME}-NVFP4-raw-00001-of-00002.gguf" "$OUTPUT_DIR/${DISPLAY_NAME}-NVFP4.gguf" Q8_0 1>&2
+rm -f "$OUTPUT_DIR/${DISPLAY_NAME}-NVFP4-raw-"*.gguf
+
 # MTP: Q8_0, Q4_0
 "$QUANTIZE"        "$OUTPUT_DIR/mtp-${DISPLAY_NAME}-BF16.gguf" "$OUTPUT_DIR/mtp-${DISPLAY_NAME}-Q8_0.gguf" Q8_0 1>&2
 "$QUANTIZE" --pure "$OUTPUT_DIR/mtp-${DISPLAY_NAME}-BF16.gguf" "$OUTPUT_DIR/mtp-${DISPLAY_NAME}-Q4_0.gguf" Q4_0 1>&2
@@ -81,6 +99,8 @@ echo "${DISPLAY_NAME}-IQ4_NL-00001-of-00002.gguf" >> "$OUTPUT_DIR/.produced_file
 echo "${DISPLAY_NAME}-IQ4_NL-00002-of-00002.gguf" >> "$OUTPUT_DIR/.produced_files"
 echo "${DISPLAY_NAME}-Q2_K-00001-of-00002.gguf" >> "$OUTPUT_DIR/.produced_files"
 echo "${DISPLAY_NAME}-Q2_K-00002-of-00002.gguf" >> "$OUTPUT_DIR/.produced_files"
+echo "${DISPLAY_NAME}-NVFP4-00001-of-00002.gguf" >> "$OUTPUT_DIR/.produced_files"
+echo "${DISPLAY_NAME}-NVFP4-00002-of-00002.gguf" >> "$OUTPUT_DIR/.produced_files"
 echo "mmproj-${DISPLAY_NAME}-Q8_0.gguf" >> "$OUTPUT_DIR/.produced_files"
 echo "mtp-${DISPLAY_NAME}-BF16.gguf" >> "$OUTPUT_DIR/.produced_files"
 echo "mtp-${DISPLAY_NAME}-Q8_0.gguf" >> "$OUTPUT_DIR/.produced_files"

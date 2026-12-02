@@ -21,6 +21,7 @@ llama serve -hf __owner__/Qwen3.8-Flash-Next-GGUF
 ### Source models
 - https://huggingface.co/Qwen/Qwen3.8-Flash-Next
 - https://huggingface.co/incoai/Qwen3.8-Flash-Next-DFlash2
+- https://huggingface.co/nvidia/Qwen3.8-Flash-Next-NVFP4
 
 ### Notes
 - `Q8_0` and `IQ4_NL`: all routed experts use the base quantization type.

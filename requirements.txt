@@ -1,5 +1,6 @@
 huggingface_hub[hf_xet]==1.28.0
 sentencepiece>=0.1.98,<0.3.0
+protobuf>=4.25.0  # ergo.py imports sentencepiece_model_pb2
 transformers==5.13.1
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch

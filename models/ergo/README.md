@@ -28,6 +28,7 @@ llama serve -hf __owner__/Ergo-GGUF
 - This GGUF is converted from the MXFP4 release: the routed experts stay MXFP4 and the rest of the tensors are BF16/F32. It is not a BF16 model.
 - The GGUF is split into ~100 GB shards because it is ~622 GB in total. llama.cpp loads them automatically from the `-00001-of-000NN` file names; pass only the first shard if you use `-m`.
 - Requires a llama.cpp build that includes https://github.com/ggml-org/llama.cpp/pull/33485
+- Converted with `convert_hf_to_gguf.py --remote`: the weights are streamed from the Hub, so the recipe needs no local copy of the 626 GB source.
 
 > [!NOTE]
 > The weights are released under the Amazon Ergo Open-Weights License, which restricts some Model-as-a-Service uses, see the license.

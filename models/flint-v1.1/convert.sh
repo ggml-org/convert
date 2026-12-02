@@ -13,6 +13,9 @@ QUANTIZE="$LLAMA_CPP/build/bin/llama-quantize"
 python3 "$LLAMA_CPP/convert_hf_to_gguf.py" "$PATH_PRIMARY" \
     --outtype bf16 --outfile "$OUTPUT_DIR/${DISPLAY_NAME}-BF16.gguf" --model-name "$DISPLAY_NAME"
 
+python3 "$LLAMA_CPP/convert_hf_to_gguf.py" "$PATH_NVFP4" \
+    --outtype auto --outfile "$OUTPUT_DIR/${DISPLAY_NAME}-NVFP4-raw.gguf" --model-name "${DISPLAY_NAME}-NVFP4"
+
 # --- Quantizations ---
 
 # note: ^output.weight is anchored, otherwise it also matches attn_output.weight
@@ -27,8 +30,24 @@ FLAGS_Q4_K_M="--pure \
 "$QUANTIZE"               "$OUTPUT_DIR/${DISPLAY_NAME}-BF16.gguf" "$OUTPUT_DIR/${DISPLAY_NAME}-Q8_0.gguf" Q8_0 1>&2
 "$QUANTIZE" $FLAGS_Q4_K_M "$OUTPUT_DIR/${DISPLAY_NAME}-BF16.gguf" "$OUTPUT_DIR/${DISPLAY_NAME}-Q4_K_M.gguf" Q4_K_M 1>&2
 
+FLAGS_NVFP4="--pure \
+    --tensor-type ^token_embd.weight=q8_0 \
+    --tensor-type ^output.weight=nvfp4 \
+    --tensor-type attn_(q|k|v|output).weight=nvfp4 \
+    --tensor-type ffn_(gate|up|down).weight=nvfp4 \
+    --tensor-type ffn_(gate|up|down)_shexp.weight=nvfp4 \
+    --tensor-type ffn_(gate|up|down)_exps.weight=nvfp4 \
+    --tensor-type .=bf16 \
+    --override-kv general.file_type=int:39 \
+"
+
+"$QUANTIZE" $FLAGS_NVFP4 \
+    "$OUTPUT_DIR/${DISPLAY_NAME}-NVFP4-raw.gguf" "$OUTPUT_DIR/${DISPLAY_NAME}-NVFP4.gguf" Q8_0 1>&2
+rm -f "$OUTPUT_DIR/${DISPLAY_NAME}-NVFP4-raw.gguf"
+
 # --- Produced files ---
 
 echo "${DISPLAY_NAME}-BF16.gguf" >> "$OUTPUT_DIR/.produced_files"
 echo "${DISPLAY_NAME}-Q8_0.gguf" >> "$OUTPUT_DIR/.produced_files"
 echo "${DISPLAY_NAME}-Q4_K_M.gguf" >> "$OUTPUT_DIR/.produced_files"
+echo "${DISPLAY_NAME}-NVFP4.gguf" >> "$OUTPUT_DIR/.produced_files"

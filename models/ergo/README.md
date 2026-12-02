@@ -26,6 +26,7 @@ llama serve -hf __owner__/Ergo-GGUF
 ### Notes
 - 1.1T total parameters, 55B active per token, 1M context window.
 - This GGUF is converted from the MXFP4 release: the routed experts stay MXFP4 and the rest of the tensors are BF16/F32. It is not a BF16 model.
+- The GGUF is split into ~100 GB shards because it is ~622 GB in total. llama.cpp loads them automatically from the `-00001-of-000NN` file names; pass only the first shard if you use `-m`.
 - Requires a llama.cpp build that includes https://github.com/ggml-org/llama.cpp/pull/33485
 
 > [!NOTE]

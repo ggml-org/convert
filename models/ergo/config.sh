@@ -1,0 +1,3 @@
+DISPLAY_NAME="Ergo"
+DEST_REPO="Ergo-GGUF"
+DEP_PRIMARY="Amazon-FMR/Ergo"

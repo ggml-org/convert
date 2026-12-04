@@ -23,7 +23,7 @@ llama serve -hf __owner__/Qwen4-35B-A3B-GGUF
 
 ### Notes
 - 35B MoE (3B active) with 256 routed + 1 shared expert per layer, and 1 MTP layer.
-- `Q8_0` and `Q4_K`, without an imatrix; the 20B PLE n-gram table is at IQ4_NL.
+- `Q8_0` and `Q4_K_M`, without an imatrix; the 20B PLE n-gram table is at IQ4_NL.
 - `Q2_K`: the routed gate/up experts are at Q2_K, the routed down experts stay at Q4_K.
 - The gate/up expert tensors of `Q2_K` are calibrated with the imatrix from https://huggingface.co/pcuenq/qwen4-imatrix
 - Small non-expert tensors (embeddings, attention, shared experts, PLE) are kept at Q8_0, the hyper-connections at BF16.

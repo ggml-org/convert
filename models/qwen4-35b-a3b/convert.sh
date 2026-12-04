@@ -50,8 +50,6 @@ FLAGS_Q4_K="--pure \
 "
 
 # Main model: Q8_0, Q4_K
-# note: llama-quantize takes a single input path and loads the other splits itself,
-#       so the glob pins the first shard and only tolerates a varying split count
 "$QUANTIZE" --keep-split $FLAGS_KEEP \
     "$OUTPUT_DIR/${DISPLAY_NAME}-BF16-00001-of-"*.gguf "$OUTPUT_DIR/${DISPLAY_NAME}-Q8_0.gguf" Q8_0 1>&2
 "$QUANTIZE" --keep-split $FLAGS_Q4_K \

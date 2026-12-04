@@ -15,7 +15,7 @@ Run it in the Llama app: https://llama.app
 Or from the terminal:
 
 ```bash
-llama serve -hf __owner__/Qwen4-35B-A3B-GGUF-wip
+llama serve -hf __owner__/Qwen4-35B-A3B-GGUF
 ```
 
 ### Source models

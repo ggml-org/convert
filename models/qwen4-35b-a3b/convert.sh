@@ -50,10 +50,12 @@ FLAGS_Q4_K="--pure \
 "
 
 # Main model: Q8_0, Q4_K
+# note: llama-quantize takes a single input path and loads the other splits itself,
+#       so the glob pins the first shard and only tolerates a varying split count
 "$QUANTIZE" --keep-split $FLAGS_KEEP \
-    "$OUTPUT_DIR/${DISPLAY_NAME}-BF16"*.gguf "$OUTPUT_DIR/${DISPLAY_NAME}-Q8_0.gguf" Q8_0 1>&2
+    "$OUTPUT_DIR/${DISPLAY_NAME}-BF16-00001-of-"*.gguf "$OUTPUT_DIR/${DISPLAY_NAME}-Q8_0.gguf" Q8_0 1>&2
 "$QUANTIZE" --keep-split $FLAGS_Q4_K \
-    "$OUTPUT_DIR/${DISPLAY_NAME}-BF16"*.gguf "$OUTPUT_DIR/${DISPLAY_NAME}-Q4_K.gguf" Q4_K 1>&2
+    "$OUTPUT_DIR/${DISPLAY_NAME}-BF16-00001-of-"*.gguf "$OUTPUT_DIR/${DISPLAY_NAME}-Q4_K.gguf" Q4_K 1>&2
 
 # MTP: Q8_0, Q4_0
 "$QUANTIZE"        "$OUTPUT_DIR/mtp-${DISPLAY_NAME}-BF16.gguf" "$OUTPUT_DIR/mtp-${DISPLAY_NAME}-Q8_0.gguf" Q8_0 1>&2

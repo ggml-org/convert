@@ -49,11 +49,23 @@ FLAGS_Q4_K="--pure \
     --tensor-type ple_=q8_0 \
 "
 
-# Main model: Q8_0, Q4_K
+hf download "pcuenq/qwen4-imatrix" imatrix-Qwen4-35B-A3B.gguf --local-dir "$OUTPUT_DIR" 1>&2
+
+# note: only the routed gate/up experts get the imatrix, the routed down experts stay at Q4_K
+FLAGS_Q2_K="$FLAGS_Q4_K \
+    --imatrix $OUTPUT_DIR/imatrix-Qwen4-35B-A3B.gguf \
+    --include-weights ffn_gate_exps \
+    --include-weights ffn_up_exps \
+    --tensor-type ffn_down_exps=q4_k \
+"
+
+# Main model: Q8_0, Q4_K, Q2_K
 "$QUANTIZE" --keep-split $FLAGS_KEEP \
     "$OUTPUT_DIR/${DISPLAY_NAME}-BF16-00001-of-"*.gguf "$OUTPUT_DIR/${DISPLAY_NAME}-Q8_0.gguf" Q8_0 1>&2
 "$QUANTIZE" --keep-split $FLAGS_Q4_K \
     "$OUTPUT_DIR/${DISPLAY_NAME}-BF16-00001-of-"*.gguf "$OUTPUT_DIR/${DISPLAY_NAME}-Q4_K.gguf" Q4_K 1>&2
+"$QUANTIZE" --keep-split $FLAGS_Q2_K \
+    "$OUTPUT_DIR/${DISPLAY_NAME}-BF16-00001-of-"*.gguf "$OUTPUT_DIR/${DISPLAY_NAME}-Q2_K.gguf" Q2_K 1>&2
 
 # MTP: Q8_0, Q4_0
 "$QUANTIZE"        "$OUTPUT_DIR/mtp-${DISPLAY_NAME}-BF16.gguf" "$OUTPUT_DIR/mtp-${DISPLAY_NAME}-Q8_0.gguf" Q8_0 1>&2
@@ -63,7 +75,7 @@ FLAGS_Q4_K="--pure \
 
 # note: the main quants keep the split layout of the BF16 shards, so list them by glob
 shopt -s nullglob
-for f in "$OUTPUT_DIR/${DISPLAY_NAME}-Q8_0"*.gguf "$OUTPUT_DIR/${DISPLAY_NAME}-Q4_K"*.gguf; do
+for f in "$OUTPUT_DIR/${DISPLAY_NAME}-Q8_0"*.gguf "$OUTPUT_DIR/${DISPLAY_NAME}-Q4_K"*.gguf "$OUTPUT_DIR/${DISPLAY_NAME}-Q2_K"*.gguf; do
     basename "$f" >> "$OUTPUT_DIR/.produced_files"
 done
 shopt -u nullglob

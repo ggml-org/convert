@@ -23,9 +23,11 @@ python3 "$LLAMA_CPP/convert_hf_to_gguf.py" "$PATH_PRIMARY" \
 # note: single-file download, not a DEP_*
 hf download "pcuenq/medgemma-26b-imatrix" imatrix.gguf --local-dir "$OUTPUT_DIR" 1>&2
 
-# Keep attention and shared dense FFN at Q8_0 (cuts Q4_K_M KLD >3x for ~715 MiB)
+# Keep embeddings, attention, and shared dense FFN at Q8_0
 FLAGS_IMATRIX=(
+    --pure
     --imatrix "$OUTPUT_DIR/imatrix.gguf"
+    --tensor-type 'token_embd\.weight=q8_0'
     --tensor-type 'attn_=q8_0'
     --tensor-type 'ffn_(gate|up|down)\.weight=q8_0'
 )

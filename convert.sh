@@ -26,6 +26,15 @@ while IFS= read -r var; do
     fi
 done < <(compgen -v | grep '^PATH_' || true)
 
+# A COLLECTION environment variable overrides the COLLECTION set in a model's
+# config.sh. Setting it to an empty string disables adding to a collection.
+collection_override_set=false
+collection_override=""
+if [ -n "${COLLECTION+x}" ]; then
+    collection_override_set=true
+    collection_override="$COLLECTION"
+fi
+
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --owner)
@@ -119,7 +128,8 @@ ensure_destination_repo() {
     fi
 }
 
-# Add the destination repo to the collection given by $COLLECTION (from config.sh).
+# Add the destination repo to the collection given by $COLLECTION (from config.sh,
+# or from the COLLECTION environment variable which takes precedence).
 # The collection must already exist which can be done using create-collection.sh.
 add_to_collection() {
     local repo_id="$1"
@@ -238,6 +248,10 @@ for config_path in "${config_paths[@]}"; do
     COLLECTION=""
 
     source "$config_path"
+
+    if [ "$collection_override_set" = true ]; then
+        COLLECTION="$collection_override"
+    fi
 
     display="${DISPLAY_NAME}"
     dest="${OWNER}/${DEST_REPO}"

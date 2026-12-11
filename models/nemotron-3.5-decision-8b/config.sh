@@ -1,0 +1,5 @@
+DISPLAY_NAME="NVIDIA-Nemotron-3.5-Decision-8B"
+DEST_REPO="NVIDIA-Nemotron-3.5-Decision-8B-GGUF"
+DEP_PRIMARY="nvidia/Nemotron-3.5-Decision-8B-BF16"
+DEP_NVFP4="nvidia/Nemotron-3.5-Decision-8B-NVFP4"
+COLLECTION="ggml-org/decision-models-6abf80cca3c83f127060a769"

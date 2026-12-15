@@ -25,7 +25,7 @@ llama serve -hf __owner__/DeepSeek-V4.1-Flash-1214-GGUF
 - Includes a Q8_0 mmproj for the vision encoder.
 - The Q2_K quantization keeps the routed down experts in MXFP4.
 - The Q2_K_S quantization converts the routed down experts to Q2_K.
-- The Engram KV tensors are Q8_0 and the PLE table is IQ4_NL.
+- The Engram KV tensors and the per-layer PLE table are kept at F8_E4M3, matching the source precision.
 - The Q2 models do not use an imatrix calibration.
 
 ### TODOs

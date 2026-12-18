@@ -3,29 +3,34 @@ license: other
 license_name: mistral-5-ecosystem-open-weight-license
 license_link: LICENSE.md
 pipeline_tag: image-text-to-text
-base_model: mistralai/NemoChonk-Nano-95B-A7B-Preview
 tags:
 - gguf
+- quantized
+base_model:
+- mistralai/NemoChonk-Nano-95B-A7B-Preview
 ---
 
-# Mistral 5 Nano Preview
+# NemoChonk-Nano-95B-A7B-Preview
 
-GGUF conversion of [NemoChonk Nano 95B-A7B](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview).
+Run it in the Llama app: https://llama.app
+
+Or from the terminal:
 
 ```bash
-llama-server -hf __owner__/NemoChonk-Nano-95B-A7B-Preview-GGUF:MXFP4 --spec-type draft-mtp
+llama serve -hf __owner__/NemoChonk-Nano-95B-A7B-Preview-GGUF:MXFP4
 ```
 
-Both variants include the MTP head. Omit `--spec-type draft-mtp` to disable speculative decoding.
+### Source models
+- https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview
 
-The MXFP4 model retains the original MXFP4 expert weights.
-The smaller `IQ2_M` variant requantizes the routed experts using an importance matrix
-computed from [groups_merged.txt](https://huggingface.co/datasets/froggeric/imatrix/blob/4cb52cf0af4ba963fca22a083efac534d13b873d/groups_merged.txt).
-The MTP experts stay in MXFP4. Other quantizable weights use Q8_0.
-
-Use the BF16 `mmproj-` file for image input.
-
-Built-in MTP requires [llama.cpp #35052](https://github.com/ggml-org/llama.cpp/pull/35052).
+### Notes
+- 95.2B MoE (6.7B active), 512 routed + 1 shared expert per layer, and 1 MTP layer.
+- `MXFP4`: routed experts stay at MXFP4 and other quantizable tensors use Q8_0.
+- `Q2_K`: routed up experts use Q2_K, while routed down experts stay at MXFP4; small non-expert tensors use Q8_0.
+- Includes a separate MXFP4 MTP sidecar for speculative decoding.
+- Includes a Q8_0 mmproj for the vision encoder.
+- The Q2_K output does not use an imatrix.
+- Requires [llama.cpp #35028](https://github.com/ggml-org/llama.cpp/pull/35028) and [llama.cpp #35052](https://github.com/ggml-org/llama.cpp/pull/35052).
 
 > [!IMPORTANT]
 > This model is automatically converted using https://github.com/ggml-org/convert

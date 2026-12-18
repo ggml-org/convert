@@ -3,16 +3,56 @@ set -euox pipefail
 
 OUTPUT_DIR="$1"
 LLAMA_CPP="$2"
-source "$(dirname "$0")/config.sh"
 
-convert=(python3 "$LLAMA_CPP/convert_hf_to_gguf.py" "$PATH_PRIMARY" --mistral-format --model-name "$DISPLAY_NAME" --outtype bf16)
+DISPLAY_NAME="NemoChonk-Nano-95B-A7B-Preview"
+QUANTIZE="$LLAMA_CPP/build/bin/llama-quantize"
 
-"${convert[@]}" --outfile "$OUTPUT_DIR/${DISPLAY_NAME}-MXFP4.gguf"
-"${convert[@]}" --mmproj --outfile "$OUTPUT_DIR/mmproj-${DISPLAY_NAME}-BF16.gguf"
+python3 "$LLAMA_CPP/convert_hf_to_gguf.py" "$PATH_PRIMARY" --mistral-format \
+    --outtype bf16 --outfile "$OUTPUT_DIR/${DISPLAY_NAME}-BF16.gguf" --no-mtp --model-name "$DISPLAY_NAME"
+
+python3 "$LLAMA_CPP/convert_hf_to_gguf.py" "$PATH_PRIMARY" --mistral-format \
+    --outtype bf16 --outfile "$OUTPUT_DIR/mtp-${DISPLAY_NAME}-BF16.gguf" --mtp --model-name "$DISPLAY_NAME"
+
+python3 "$LLAMA_CPP/convert_hf_to_gguf.py" "$PATH_PRIMARY" --mistral-format \
+    --outtype q8_0 --outfile "$OUTPUT_DIR/mmproj-${DISPLAY_NAME}-Q8_0.gguf" --mmproj --model-name "$DISPLAY_NAME"
+
 cp "$PATH_PRIMARY/LICENSE.md" "$OUTPUT_DIR/LICENSE.md"
 
-bash "$(dirname "$0")/../nemochonk-iq2.sh" "$LLAMA_CPP" \
-    "$OUTPUT_DIR/${DISPLAY_NAME}-MXFP4.gguf" "$OUTPUT_DIR/${DISPLAY_NAME}-IQ2_M.gguf"
+"$QUANTIZE" --tensor-type hc_attn_mix.weight=bf16 \
+    --tensor-type hc_ffn_mix.weight=bf16 \
+    --tensor-type indexer.proj.weight=bf16 \
+    "$OUTPUT_DIR/${DISPLAY_NAME}-BF16.gguf" \
+    "$OUTPUT_DIR/${DISPLAY_NAME}-MXFP4.gguf" MXFP4_MOE 1>&2
 
-printf '%s\n' "${DISPLAY_NAME}-MXFP4.gguf" "${DISPLAY_NAME}-IQ2_M.gguf" "mmproj-${DISPLAY_NAME}-BF16.gguf" \
+FLAGS_Q2_K="--pure \
+    --tensor-type token_embd.weight=q8_0 \
+    --tensor-type ^output.weight=q8_0 \
+    --tensor-type hc_attn_mix.weight=bf16 \
+    --tensor-type hc_ffn_mix.weight=bf16 \
+    --tensor-type indexer.proj.weight=bf16 \
+    --tensor-type attn_=q8_0 \
+    --tensor-type shexp=q8_0 \
+    --tensor-type ssm_=q8_0 \
+    --tensor-type hc_=q8_0 \
+    --tensor-type indexer=q8_0 \
+    --tensor-type ffn_down.weight=q8_0 \
+    --tensor-type ffn_up.weight=q8_0 \
+    --tensor-type ffn_gate.weight=q8_0 \
+    --tensor-type ffn_latent_=q8_0 \
+    --tensor-type ffn_gate_inp=q8_0 \
+    --tensor-type ffn_down_exps=mxfp4 \
+    --tensor-type ffn_up_exps=q2_k \
+"
+
+"$QUANTIZE" --allow-requantize $FLAGS_Q2_K \
+    "$OUTPUT_DIR/${DISPLAY_NAME}-BF16.gguf" "$OUTPUT_DIR/${DISPLAY_NAME}-Q2_K.gguf" MXFP4_MOE 1>&2
+
+"$QUANTIZE" --tensor-type hc_attn_mix.weight=bf16 \
+    --tensor-type hc_ffn_mix.weight=bf16 \
+    --tensor-type indexer.proj.weight=bf16 \
+    "$OUTPUT_DIR/mtp-${DISPLAY_NAME}-BF16.gguf" \
+    "$OUTPUT_DIR/mtp-${DISPLAY_NAME}-MXFP4.gguf" MXFP4_MOE 1>&2
+
+printf '%s\n' "${DISPLAY_NAME}-MXFP4.gguf" "${DISPLAY_NAME}-Q2_K.gguf" \
+    "mtp-${DISPLAY_NAME}-MXFP4.gguf" "mmproj-${DISPLAY_NAME}-Q8_0.gguf" \
     LICENSE.md >> "$OUTPUT_DIR/.produced_files"

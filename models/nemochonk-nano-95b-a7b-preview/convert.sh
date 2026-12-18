@@ -24,6 +24,9 @@ cp "$PATH_PRIMARY/LICENSE.md" "$OUTPUT_DIR/LICENSE.md"
 FLAGS_Q2_K="--pure \
     --tensor-type token_embd.weight=q8_0 \
     --tensor-type ^output.weight=q8_0 \
+    --tensor-type hc_attn_mix.weight=bf16 \
+    --tensor-type hc_ffn_mix.weight=bf16 \
+    --tensor-type indexer.proj.weight=bf16 \
     --tensor-type attn_=q8_0 \
     --tensor-type shexp=q8_0 \
     --tensor-type ssm_=q8_0 \

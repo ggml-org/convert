@@ -18,7 +18,10 @@ python3 "$LLAMA_CPP/convert_hf_to_gguf.py" "$PATH_PRIMARY" --mistral-format \
 
 cp "$PATH_PRIMARY/LICENSE.md" "$OUTPUT_DIR/LICENSE.md"
 
-"$QUANTIZE" "$OUTPUT_DIR/${DISPLAY_NAME}-BF16.gguf" \
+"$QUANTIZE" --tensor-type hc_attn_mix.weight=bf16 \
+    --tensor-type hc_ffn_mix.weight=bf16 \
+    --tensor-type indexer.proj.weight=bf16 \
+    "$OUTPUT_DIR/${DISPLAY_NAME}-BF16.gguf" \
     "$OUTPUT_DIR/${DISPLAY_NAME}-MXFP4.gguf" MXFP4_MOE 1>&2
 
 FLAGS_Q2_K="--pure \
@@ -44,7 +47,10 @@ FLAGS_Q2_K="--pure \
 "$QUANTIZE" --allow-requantize $FLAGS_Q2_K \
     "$OUTPUT_DIR/${DISPLAY_NAME}-BF16.gguf" "$OUTPUT_DIR/${DISPLAY_NAME}-Q2_K.gguf" MXFP4_MOE 1>&2
 
-"$QUANTIZE" "$OUTPUT_DIR/mtp-${DISPLAY_NAME}-BF16.gguf" \
+"$QUANTIZE" --tensor-type hc_attn_mix.weight=bf16 \
+    --tensor-type hc_ffn_mix.weight=bf16 \
+    --tensor-type indexer.proj.weight=bf16 \
+    "$OUTPUT_DIR/mtp-${DISPLAY_NAME}-BF16.gguf" \
     "$OUTPUT_DIR/mtp-${DISPLAY_NAME}-MXFP4.gguf" MXFP4_MOE 1>&2
 
 printf '%s\n' "${DISPLAY_NAME}-MXFP4.gguf" "${DISPLAY_NAME}-Q2_K.gguf" \

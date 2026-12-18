@@ -1,0 +1,3 @@
+DISPLAY_NAME="NemoChonk-Nano-95B-A7B-Preview"
+DEST_REPO="${DISPLAY_NAME}-GGUF"
+DEP_PRIMARY="mistralai/${DISPLAY_NAME}"

@@ -25,8 +25,18 @@ cmake --build "$LLAMA_CPP/build" --target llama-imatrix
 hf download froggeric/imatrix groups_merged.txt --repo-type dataset \
     --revision 4cb52cf0af4ba963fca22a083efac534d13b873d --local-dir "$work"
 
-"$LLAMA_CPP/build/bin/llama-imatrix" -m "$INPUT" -f "$work/groups_merged.txt" \
-    -c 512 -b 512 --chunks 64 --output-frequency 1000000 --no-ppl -o "$work/imatrix.gguf"
+calibrate() {
+    "$LLAMA_CPP/build/bin/llama-imatrix" -m "$1" -f "$work/groups_merged.txt" \
+        -c 512 -b 512 --chunks 64 --output-frequency 1000000 --no-ppl -o "$work/imatrix.gguf"
+}
+
+if ! calibrate "$INPUT" 2>&1 | tee "$work/calibrate.log"; then
+    [[ "$INPUT" == *-00001-of-*.gguf ]] && grep -q 'is a NextN draft' "$work/calibrate.log" || exit 1
+    cmake --build "$LLAMA_CPP/build" --target llama-gguf-split
+    "$LLAMA_CPP/build/bin/llama-gguf-split" --merge "$INPUT" "$work/merged.gguf"
+    calibrate "$work/merged.gguf"
+    rm "$work/merged.gguf"
+fi
 
 "$LLAMA_CPP/build/bin/llama-quantize" "$@" --allow-requantize \
     --imatrix "$work/imatrix.gguf" \

@@ -9,8 +9,10 @@ convert=(python3 "$LLAMA_CPP/convert_hf_to_gguf.py" "$PATH_PRIMARY" --mistral-fo
 
 "${convert[@]}" --outfile "$OUTPUT_DIR/${DISPLAY_NAME}-MXFP4.gguf"
 "${convert[@]}" --mmproj --outfile "$OUTPUT_DIR/mmproj-${DISPLAY_NAME}-BF16.gguf"
-"${convert[@]}" --mtp --outfile "$OUTPUT_DIR/mtp-${DISPLAY_NAME}-MXFP4.gguf"
 cp "$PATH_PRIMARY/LICENSE.md" "$OUTPUT_DIR/LICENSE.md"
 
-printf '%s\n' "${DISPLAY_NAME}-MXFP4.gguf" "mmproj-${DISPLAY_NAME}-BF16.gguf" \
-    "mtp-${DISPLAY_NAME}-MXFP4.gguf" LICENSE.md >> "$OUTPUT_DIR/.produced_files"
+bash "$(dirname "$0")/../nemochonk-iq2.sh" "$LLAMA_CPP" \
+    "$OUTPUT_DIR/${DISPLAY_NAME}-MXFP4.gguf" "$OUTPUT_DIR/${DISPLAY_NAME}-IQ2_M.gguf"
+
+printf '%s\n' "${DISPLAY_NAME}-MXFP4.gguf" "${DISPLAY_NAME}-IQ2_M.gguf" "mmproj-${DISPLAY_NAME}-BF16.gguf" \
+    LICENSE.md >> "$OUTPUT_DIR/.produced_files"

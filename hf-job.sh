@@ -10,7 +10,7 @@ echo ">>> Starting HF Job: Model Convert & Quantize"
 OWNER=""
 BRANCH=""
 TIMEOUT="2h"
-HARDWARE="cpu-performance"
+HARDWARE="rtx-pro-6000x4"
 CONVERT_ARGS=""
 while [[ $# -gt 0 ]]; do
     case "$1" in

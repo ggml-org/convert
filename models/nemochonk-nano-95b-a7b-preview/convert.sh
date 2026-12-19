@@ -40,8 +40,8 @@ FLAGS_Q2_K="--pure \
     --tensor-type ffn_gate.weight=q8_0 \
     --tensor-type ffn_latent_=q8_0 \
     --tensor-type ffn_gate_inp=q8_0 \
-    --tensor-type ffn_down_exps=mxfp4 \
-    --tensor-type ffn_up_exps=q2_k \
+    --tensor-type ffn_down_exps=q2_k \
+    --tensor-type ffn_up_exps=mxfp4 \
 "
 
 "$QUANTIZE" --allow-requantize $FLAGS_Q2_K \

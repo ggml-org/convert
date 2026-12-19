@@ -26,7 +26,7 @@ llama serve -hf __owner__/NemoChonk-Flash-422B-A24B-Preview-GGUF:MXFP4
 ### Notes
 - 422.1B MoE (24.1B active), 92 layers, 512 routed + 1 shared expert in expert blocks, and 1 MTP layer.
 - `MXFP4`: routed experts stay at MXFP4 and other quantizable tensors use Q8_0; small hyper-connection and indexer tensors remain BF16.
-- `Q2_K`: routed up experts use Q2_K, while routed down experts stay at MXFP4; small non-expert tensors use Q8_0 and the same small tensors remain BF16.
+- `Q2_K`: routed down experts use Q2_K, while routed up experts stay at MXFP4; small non-expert tensors use Q8_0 and the same small tensors remain BF16.
 - Includes a separate MXFP4 MTP sidecar for speculative decoding.
 - Includes a Q8_0 mmproj for the vision encoder.
 - The main model is split into shards; download all shards of a variant and pass the first one to `llama serve`.

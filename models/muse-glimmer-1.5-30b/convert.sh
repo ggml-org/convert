@@ -3,27 +3,44 @@ set -euox pipefail
 
 OUTPUT_DIR="$1"
 LLAMA_CPP="$2"
-source "$(dirname "$0")/config.sh"
 
-convert=(python3 "$LLAMA_CPP/convert_hf_to_gguf.py" --model-name "$DISPLAY_NAME")
+DISPLAY_NAME="Muse-Glimmer-1.5-30B"
 QUANTIZE="$LLAMA_CPP/build/bin/llama-quantize"
-main="$OUTPUT_DIR/$DISPLAY_NAME"
-draft="$OUTPUT_DIR/dflash-$DISPLAY_NAME"
-proj="$OUTPUT_DIR/mmproj-$DISPLAY_NAME"
 
-"${convert[@]}" "$PATH_PRIMARY" --outtype bf16 --outfile "$main-BF16.gguf"
-"${convert[@]}" "$PATH_DFLASH" --target-model-dir "$PATH_PRIMARY" --outtype bf16 --outfile "$draft-BF16.gguf"
-"${convert[@]}" "$PATH_PRIMARY" --mmproj --outtype bf16 --outfile "$proj-BF16.gguf"
-"${convert[@]}" "$PATH_PRIMARY" --mmproj --outtype q8_0 --outfile "$proj-Q8_0.gguf"
+python3 "$LLAMA_CPP/convert_hf_to_gguf.py" "$PATH_PRIMARY" \
+    --outtype bf16 --outfile "$OUTPUT_DIR/${DISPLAY_NAME}-BF16.gguf" --model-name "$DISPLAY_NAME"
 
-"$QUANTIZE" --pure --tensor-type token_embd.weight=q8_0 --tensor-type '^output.weight=q8_0' \
-    --tensor-type attn_=q8_0 "$main-BF16.gguf" "$main-Q4_K_M.gguf" Q4_K_M
-"$QUANTIZE" "$main-BF16.gguf" "$main-Q8_0.gguf" Q8_0
-"$QUANTIZE" "$draft-BF16.gguf" "$draft-Q8_0.gguf" Q8_0
-"$QUANTIZE" --pure "$draft-BF16.gguf" "$draft-Q4_0.gguf" Q4_0
+python3 "$LLAMA_CPP/convert_hf_to_gguf.py" "$PATH_PRIMARY" \
+    --outtype bf16 --outfile "$OUTPUT_DIR/mmproj-${DISPLAY_NAME}-BF16.gguf" --mmproj --model-name "$DISPLAY_NAME"
+
+python3 "$LLAMA_CPP/convert_hf_to_gguf.py" "$PATH_DFLASH" \
+    --outtype bf16 --target-model-dir "$PATH_PRIMARY" \
+    --outfile "$OUTPUT_DIR/dflash-${DISPLAY_NAME}-BF16.gguf" --model-name "$DISPLAY_NAME"
+
+FLAGS_Q4_K_M="--pure \
+    --tensor-type token_embd.weight=q8_0 \
+    --tensor-type ^output.weight=q8_0 \
+    --tensor-type attn_=q8_0 \
+    "
+
+"$QUANTIZE" "$OUTPUT_DIR/${DISPLAY_NAME}-BF16.gguf" "$OUTPUT_DIR/${DISPLAY_NAME}-Q8_0.gguf" Q8_0 1>&2
+"$QUANTIZE" $FLAGS_Q4_K_M "$OUTPUT_DIR/${DISPLAY_NAME}-BF16.gguf" "$OUTPUT_DIR/${DISPLAY_NAME}-Q4_K_M.gguf" Q4_K_M 1>&2
+
+python3 "$LLAMA_CPP/convert_hf_to_gguf.py" "$PATH_PRIMARY" \
+    --outtype q8_0 --outfile "$OUTPUT_DIR/mmproj-${DISPLAY_NAME}-Q8_0.gguf" --mmproj --model-name "$DISPLAY_NAME"
+
+"$QUANTIZE" "$OUTPUT_DIR/dflash-${DISPLAY_NAME}-BF16.gguf" "$OUTPUT_DIR/dflash-${DISPLAY_NAME}-Q8_0.gguf" Q8_0 1>&2
+"$QUANTIZE" --pure "$OUTPUT_DIR/dflash-${DISPLAY_NAME}-BF16.gguf" "$OUTPUT_DIR/dflash-${DISPLAY_NAME}-Q4_0.gguf" Q4_0 1>&2
 
 cp "$PATH_PRIMARY/LICENSE" "$PATH_PRIMARY/USAGE_POLICY.md" "$OUTPUT_DIR/"
-printf '%s\n' "$DISPLAY_NAME"-{BF16,Q8_0,Q4_K_M}.gguf \
-    "mmproj-$DISPLAY_NAME"-{BF16,Q8_0}.gguf \
-    "dflash-$DISPLAY_NAME"-{BF16,Q8_0,Q4_0}.gguf \
-    LICENSE USAGE_POLICY.md >> "$OUTPUT_DIR/.produced_files"
+
+echo "${DISPLAY_NAME}-BF16.gguf" >> "$OUTPUT_DIR/.produced_files"
+echo "${DISPLAY_NAME}-Q8_0.gguf" >> "$OUTPUT_DIR/.produced_files"
+echo "${DISPLAY_NAME}-Q4_K_M.gguf" >> "$OUTPUT_DIR/.produced_files"
+echo "mmproj-${DISPLAY_NAME}-BF16.gguf" >> "$OUTPUT_DIR/.produced_files"
+echo "mmproj-${DISPLAY_NAME}-Q8_0.gguf" >> "$OUTPUT_DIR/.produced_files"
+echo "dflash-${DISPLAY_NAME}-BF16.gguf" >> "$OUTPUT_DIR/.produced_files"
+echo "dflash-${DISPLAY_NAME}-Q8_0.gguf" >> "$OUTPUT_DIR/.produced_files"
+echo "dflash-${DISPLAY_NAME}-Q4_0.gguf" >> "$OUTPUT_DIR/.produced_files"
+echo "LICENSE" >> "$OUTPUT_DIR/.produced_files"
+echo "USAGE_POLICY.md" >> "$OUTPUT_DIR/.produced_files"
